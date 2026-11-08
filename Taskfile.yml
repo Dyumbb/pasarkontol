@@ -3,7 +3,8 @@ version: '3'
 dotenv: ['group.env']
 
 vars:
-  MVNW: '{{if eq OS "windows"}}./mvnw.cmd{{else}}./mvnw{{end}}'
+  # Di Windows, Task menjalankan perintah lewat shell bawaan yang tidak menjalankan ./mvnw.cmd; cmd /c memperbaikinya.
+  MVNW: '{{if eq OS "windows"}}cmd /c mvnw.cmd{{else}}./mvnw{{end}}'
   COMPOSE: docker compose -f infra/compose/compose.yaml
   BASE_URL: http://localhost:8080
   ALL_PROFILES: core,observability,tools
@@ -126,6 +127,16 @@ tasks:
       vars: [NAME, ON]
     cmds:
       - '{{.COMPOSE}} exec -T postgres psql -U pasarkita -d pasarkita -c "UPDATE feature_flag SET enabled = {{.ON}} WHERE name = ''{{.NAME}}''"'
+
+  latihan:mulai:
+    desc: Latihan membedah tiket, nyalakan kondisi latihan (setelah ada aba-aba pengajar)
+    cmds:
+      - java tools/Kondisi.java mulai
+
+  latihan:selesai:
+    desc: Latihan membedah tiket, kembalikan kondisi seperti semula
+    cmds:
+      - java tools/Kondisi.java selesai
 
   # --- Tanpa Docker (untuk Mac yang tidak bisa memakai Docker Desktop). Lihat infra/native/README.md ---
   native:up:

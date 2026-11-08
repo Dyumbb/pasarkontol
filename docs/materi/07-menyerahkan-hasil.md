@@ -9,6 +9,7 @@
 > - memakai Git untuk cabang, commit, dan pull request
 > - membuat file bukti yang sah dengan urutan yang benar
 > - menulis `BASELINE.md` dengan temuan yang dipisahkan dari tafsiran
+> - memahami mengapa kata sandi dan token tidak boleh masuk riwayat, dan mengapa riwayat tidak ditimpa
 
 ---
 
@@ -150,7 +151,7 @@ panduan isinya.
 
 ## 1. Identitas dan lingkungan
 - Kelompok, anggota, tanggal, commit (`git rev-parse --short HEAD`)
-- GROUP_SEED, skala data (S/M), jumlah baris order/produk/customer
+- Seed: tulis nilainya (repo kelompok privat) atau cukup "lihat `group.env` pada commit yang diukur"; skala data (S/M), jumlah baris order/produk/customer
 - Laptop: OS, CPU, RAM; memori yang dialokasikan ke Docker
 - Versi: Java, Docker, k6, PostgreSQL
 
@@ -205,6 +206,93 @@ Untuk tiap temuan: Pengamatan, Bukti, Hipotesis, Dampak, Cara memverifikasi.
 
 > Cek diri: sebuah temuan berbunyi "Checkout lambat". Ubah menjadi pengamatan, bukti,
 > hipotesis, dan cara verifikasi yang masing-masing bisa diperiksa orang lain.
+
+---
+
+## 7.6 Riwayat Git sebagai catatan kerja
+
+Riwayat Git bukan sekadar cadangan. Itu **catatan kerja kelompokmu**: siapa mengubah apa,
+kapan, dan dalam urutan apa. Pengajar, kelompokmu sendiri, dan alat bukti memakainya. Karena
+itu ada tiga hal yang perlu dipahami.
+
+### 7.6.1 Riwayat menyimpan semuanya, termasuk yang sudah "dihapus"
+
+Setiap commit menyimpan keadaan penuh berkas pada saat itu. Menghapus sebuah baris di commit
+berikutnya hanya membuat versi terbaru bersih; versi lama tetap ada dan bisa dibuka dengan
+`git show <commit>:<berkas>` atau dicari dengan `git log -S"teks"`.
+
+Akibatnya, apa pun yang pernah di-commit dan di-push dianggap **sudah diketahui orang yang
+punya akses ke repo**, walau sudah dihapus kemudian.
+
+### 7.6.2 Seed itu rahasia antar kelompok; kata sandi dan token tidak boleh masuk repo
+
+`group.env` memang **di-commit dan di-push** ke repo kelompok. Itu disengaja, karena bukti
+(7.4) dan orang lain yang mengulang pengukuranmu perlu tahu seed yang dipakai. Jadi seed
+sudah ada di repo, dan repo kelompok yang **privat** adalah tempat yang aman untuknya.
+
+| Hal | Aturan |
+| --- | --- |
+| Seed di `group.env`, file bukti, dan `BASELINE.md` di repo privat kelompok | Boleh. Di `BASELINE.md` tulis nilainya, atau cukup "lihat `group.env` pada commit yang diukur" |
+| Seed di grup WA kelas, repo publik, atau tangkapan layar yang dibagikan ke kelompok lain | Jangan. Seed adalah data kelompokmu |
+| Kata sandi, token, dan kunci sungguhan | **Jangan di repo mana pun,** privat sekalipun |
+| Repo kelompok | Harus **privat** dan hanya anggota serta pengajar yang diundang |
+
+Jika kata sandi atau token terlanjur ter-commit:
+
+1. Anggap bocor. **Cabut atau ganti dulu** di layanan asalnya.
+2. Hapus dari versi terbaru lewat commit baru dan jelaskan di pesannya (tanpa menulis nilainya).
+3. Beri tahu pengajar. Menulis ulang riwayat saja tidak cukup, karena salinan lama mungkin sudah
+   ada di tempat lain.
+
+Jika seed terlanjur terkirim ke tempat yang tidak seharusnya (grup kelas, repo publik), beri
+tahu pengajar. Seed yang tertulis di repo privat kelompokmu tidak perlu dihapus.
+
+### 7.6.3 Mengapa `git push --force` berbahaya untuk bukti
+
+`task evidence` mengikat commit ke dalam hash (7.4). Hash itu berlaku untuk **commit tertentu**.
+Jika kamu menimpa riwayat dengan `git push --force` (atau `rebase` lalu push paksa), commit lama
+diganti commit baru yang isinya mirip tetapi **nomor commitnya berbeda**. Akibatnya:
+
+- File bukti yang kamu lampirkan merujuk commit yang **tidak ada lagi** di repo.
+- Pengajar tidak bisa memastikan bahwa angka yang kamu laporkan diukur pada kode yang kini ada.
+- Komentar peninjau yang menempel pada commit lama bisa hilang.
+
+Yang dilakukan sebagai gantinya:
+
+| Situasi | Tindakan |
+| --- | --- |
+| Salah menulis sesuatu | Commit perbaikan baru. Riwayat tetap jujur |
+| Kata sandi atau token terlanjur masuk | Lihat 7.6.2: cabut dulu, hapus di commit baru, beri tahu pengajar. Jangan tulis ulang riwayat |
+| Sudah terlanjur force push | Beri tahu pengajar di PR, jelaskan alasannya, lalu **buat ulang bukti** dari commit terbaru |
+| Perlu merapikan commit | Tanyakan dulu. Merapikan boleh sebelum pernah di-push, bukan sesudahnya |
+
+### 7.6.4 Commit harus bisa ditautkan ke orangnya
+
+GitHub menautkan commit ke akun lewat **email yang tertulis di commit**. Jika emailnya tidak
+terdaftar di akunmu, commit muncul tanpa foto akun dan tidak dihitung sebagai kontribusimu.
+
+- Atur sekali di tiap laptop: `git config user.name "Nama"` dan `git config user.email "email-di-github"`.
+- Gunakan email yang terdaftar di GitHub (Settings, Emails), atau alamat `...@users.noreply.github.com`.
+- Satu laptop dipakai berdua: orang yang mengetik meng-commit, dan rekannya ditulis di akhir
+  pesan setelah satu baris kosong: `Co-authored-by: Nama <email>`.
+- Pembagian kerja yang tidak terlihat di commit (satu menganalisis, satu mengetik) ditulis di
+  Issue atau deskripsi PR.
+
+### 7.6.5 Memeriksa riwayatmu sendiri
+
+Semua perintah ini hanya membaca.
+
+| Pertanyaan | Perintah | Hasil yang diharapkan |
+| --- | --- | --- |
+| Token atau kunci pernah di-commit? | `git log --all -G"(ghp_|github_pat_)[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY" --oneline` | kosong |
+| Repo privat? | GitHub, Settings, General, bagian paling bawah | Private |
+| Commit tertaut ke akun? | `git log --format="%h %an <%ae>" -10` | email terdaftar di GitHub |
+| Semua sudah di-push? | `git status -sb` | tanpa kata "ahead" |
+| Ada commit yang menimpa riwayat? | `git reflog` | tidak ada `reset` atau `rebase` yang kamu tidak ingat |
+
+> Cek diri: sebuah token tertulis di `docs/PANDUAN-SETUP.md` pada commit tiga hari lalu, dan
+> sudah kamu hapus di commit kemarin. Apakah token masih bisa ditemukan? Langkah apa yang kamu
+> ambil lebih dulu, dan apa yang tidak kamu lakukan?
 
 ---
 
