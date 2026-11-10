@@ -1,0 +1,9 @@
+﻿ calls | total_ms | mean_ms | rows |                                           query                                            
+-------+----------+---------+------+--------------------------------------------------------------------------------------------
+   361 |    15913 |   44.08 |  361 | select c1_0.id,c1_0.credit_limit,c1_0.email,c1_0.name,c1_0.password_hash from customer c1_
+   361 |    14489 |   40.13 |  361 | select count(o1_0.id) from orders o1_0
+   541 |    14115 |   26.09 |  541 | select count(p1_0.id) from product p1_0 where lower(p1_0.name) like lower(('%'||$1||'%')) 
+   361 |    13227 |   36.64 | 6780 | select i1_0.id,i1_0.amount,i1_0.issued_at,i1_0.order_id,i1_0.seller_id from invoice i1_0 w
+   339 |     6338 |   18.69 |  339 | select count(i1_0.id) from invoice i1_0 where i1_0.seller_id=$1
+(5 rows)
+
