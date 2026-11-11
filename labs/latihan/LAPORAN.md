@@ -5,9 +5,9 @@
 
 | | |
 | --- | --- |
-| Repo kelompok | 'PasarKita_ETS_Webdev_Dayan_Aufa' |
-| Anggota yang mengerjakan | 'Dayan Restu Anasta' |
-| Tiket | `#4281`, Issue kelompok: `#2` |
+| Repo kelompok | `<nama repo>` |
+| Anggota yang mengerjakan | `<nama, dan bagian masing-masing>` |
+| Tiket | `#<nomor tiket pengajar>`, Issue kelompok: `#<nomor>` |
 | Kondisi dinyalakan | `<jam WIB dari task latihan:mulai>` (`<jam UTC>`) |
 | Jam tiket dilaporkan | `<jam WIB dari task latihan:mulai>` (`<jam UTC>`) |
 | Laju beban dan lingkungan | `RATE=<n>`, `<OS, Docker atau tanpa Docker, CPU, RAM>` |
