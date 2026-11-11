@@ -40,7 +40,6 @@ services:
     command: ["--disable-http2-plain"]
     # Tanpa opsi ini, klien HTTP JDK (HTTP/2 h2c) membatalkan stream untuk body
     # tanpa panjang dan checkout gagal dengan RST_STREAM.
-    command: ["--disable-http2-plain"]
     profiles: [core]
     ports: ["8089:8080"]
     volumes:

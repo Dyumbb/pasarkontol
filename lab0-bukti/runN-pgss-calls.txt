@@ -1,0 +1,16 @@
+﻿ calls | mean_ms |                                                     query                                                      
+-------+---------+----------------------------------------------------------------------------------------------------------------
+ 44970 |    0.01 | select s1_0.id,s1_0.city,s1_0.name from seller s1_0 where s1_0.id=$1
+  7581 |    0.03 | select c1_0.id,c1_0.credit_limit,c1_0.email,c1_0.name,c1_0.password_hash from customer c1_0 where c1_0.id=$1
+  7220 |    0.03 | select l1_0.order_id,l1_0.id,p1_0.id,p1_0.description,p1_0.name,p1_0.price,s1_0.id,s1_0.city,s1_0.name,p1_0.sk
+  1801 |    2.21 | select count(p1_0.id) from product p1_0
+  1801 |    0.07 | select p1_0.id,p1_0.description,p1_0.name,p1_0.price,p1_0.seller_id,p1_0.sku from product p1_0 offset $1 rows 
+  1801 |    0.05 | select p1_0.id,p1_0.description,p1_0.name,p1_0.price,s1_0.id,s1_0.city,s1_0.name,p1_0.sku from product p1_0 le
+   721 |    0.02 | select ci1_0.id,ci1_0.created_at,ci1_0.customer_id,ci1_0.product_id,ci1_0.quantity from cart_item ci1_0 where 
+   720 |    0.01 | SELECT 1 FROM ONLY "public"."orders" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+   720 |    0.01 | SELECT 1 FROM ONLY "public"."product" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+   541 |    0.38 | select p1_0.id,p1_0.description,p1_0.name,p1_0.price,p1_0.seller_id,p1_0.sku from product p1_0 where lower(p1_
+   541 |   26.09 | select count(p1_0.id) from product p1_0 where lower(p1_0.name) like lower(('%'||$1||'%')) escape '' or lower(p
+   361 |    0.04 | select p1_0.id,p1_0.description,p1_0.name,p1_0.price,p1_0.seller_id,p1_0.sku from product p1_0 where p1_0.id i
+(12 rows)
+
