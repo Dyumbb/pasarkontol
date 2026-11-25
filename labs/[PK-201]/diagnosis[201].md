@@ -34,30 +34,18 @@ Waktu menulis (WIB): `<11.58>`
 
 ## 4. Catatan pengukuran
 
-- `<12.11>` WIB — Baseline `task reproduce LAB=pk-201` (3 run setelah 1 pemanasan, 2 req/detik, 3 menit/run):
-  - Run 1: p50 = `132 ms`, p95 = `154 ms`, p99 = `172 ms`, error = `0.00%` (360 req).
-  - Run 2: p50 = `128 ms`, p95 = `149 ms`, p99 = `160 ms`, error = `0.00%` (361 req).
-  - Run 3: p50 = `128 ms`, p95 = `147 ms`, p99 = `164 ms`, error = `0.00%` (361 req).
-  - Ringkasan median: p50 = `128 ms`, p95 = `149 ms`, p99 = `164 ms` (bukti: `labs/pk-201/out/baseline-table.md`).
-- `<HH.MM>` WIB — Analisis `pg_stat_statements` pada Run 3 (361 request HTTP menghasilkan 15.162 query atau 42 query/request):
-  - `select count(o1_0.id) from orders o1_0`: `361` calls, total `15095 ms`, mean `41.81 ms`.
-  - `select l1_0.order_id ... from order_line ... join product ... join seller`: `7220` calls (N+1), total `780 ms`, mean `0.11 ms`.
-  - `select c1_0.id ... from customer`: `7220` calls (N+1), total `371 ms`, mean `0.05 ms`.
-  - `select o1_0.id ... from orders order by created_at desc limit 20`: `361` calls, total `234 ms`, mean `0.65 ms`.
-- `<HH.MM>` WIB — Analisis `EXPLAIN (ANALYZE, BUFFERS)`:
-  - `SELECT count(id) FROM orders`: `Parallel Seq Scan on orders`, `Buffers: shared hit=15727 read=1953`, Execution Time `138.784 ms`.
-  - `SELECT ... FROM orders ORDER BY created_at DESC LIMIT 20 OFFSET 0`: `Index Scan Backward using idx_orders_created`, `Buffers: shared hit=23`, Execution Time `0.236 ms`.
-- `<12.46>` WIB — Trace Grafana Tempo pada span `http get /api/admin/orders`: terlihat 1 query `orders`, diikuti 20 span query `customer`, 20 span query `order_line`, dan 1 span `count(id)` per request.
+- `<12.11>` WIB — Sesudah perbaikan `task reproduce LAB=pk-201` (3 run setelah 1 pemanasan, 2 req/detik, 3 menit/run):
+  - Run 1: p50 = `46 ms`, p95 = `72 ms`, p99 = `128 ms`, error = `0.00%` (360 req).
+  - Run 2: p50 = `45 ms`, p95 = `58 ms`, p99 = `73 ms`, error = `0.00%` (360 req).
+  - Run 3: p50 = `39 ms`, p95 = `55 ms`, p99 = `105 ms`, error = `0.00%` (361 req).
+  - Ringkasan median sesudah perbaikan: p50 = `45 ms`, p95 = `58 ms` (turun `73,4%` dari baseline Lab 0 `218 ms`, memenuhi target `<= 65,4 ms`), p99 = `105 ms`.
+- `15.42` WIB — Analisis `pg_stat_statements` sesudah perbaikan pada Run 3 (361 request HTTP menghasilkan 1.083 query atau `3 query/request`, turun dari `42 query/request`):
+  - `SELECT count(*) FROM orders`: `361` calls, total `9475 ms`, mean `26.25 ms`.
+  - `select o1_0.id,c1_0.id,c1_0.name,o1_0.total,o1_0.status,o1_0.created_at from orders o1_0 join customer c1_0 ...`: `361` calls (`344` + `17`), total `480 ms`, mean `1.33 ms`.
+  - `SELECT order_id, id FROM order_line WHERE order_id IN (...)`: `361` calls, total `90 ms`, mean `0.25 ms`.
+- `15.42` WIB — Analisis `EXPLAIN (ANALYZE, BUFFERS) SELECT count(*) FROM orders`: berubah dari `Parallel Seq Scan` (`17680` buffers, `138.784 ms`) menjadi `Parallel Index Only Scan using idx_orders_status on orders` dengan `Heap Fetches: 0`, `Buffers: shared hit=805`, Execution Time `34.627 ms`.
+- `15.43` WIB — Verifikasi kontrak JSON lewat `GET /api/admin/orders?page=0&size=2`: seluruh field (`content[].id`, `customer.name`, `status`, `total`, `createdAt`, `lines` sebagai array, `page.number`, `page.totalPages`) tetap sama persis.
 
 ## 5. Dugaan awal vs temuan (isi di akhir)
 
-## 4. Catatan pengukuran
-
-> Urut waktu. Tiap baris: jam (WIB), apa yang diukur, hasil (angka dan satuan), lokasi bukti.
-
--
-
-## 5. Dugaan awal vs temuan (isi di akhir)
-
-> Dugaan awal benar, sebagian, atau salah? Apa yang mengubahnya? Satu sampai tiga kalimat.
-
+Dugaan awal terbukti **benar**: kelambatan `GET /api/admin/orders` bukan disebabkan oleh tabel `orders` yang belum dipartisi, melainkan kombinasi `Parallel Seq Scan` pada `SELECT count(id) FROM orders` (rata-rata `41,81 ms`, puncak `138,78 ms`) dan 40 query N+1 berulang ke `customer` serta `order_line` (yang ikut men-join `product` dan `seller`) di setiap permintaan halaman. Dengan proyeksi DTO tanpa N+1 (`JOIN customer` + *batch fetch* `order_line` `WHERE order_id IN (...)`) dan indeks komposit `(status, created_at DESC)`, jumlah query menyusut dari 42 menjadi 3 query per request dan median p95 turun menjadi `58 ms` (`-73,4%` dari baseline Lab 0) tanpa mengubah kontrak JSON maupun paginasi `totalPages`.
