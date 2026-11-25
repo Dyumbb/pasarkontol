@@ -2,12 +2,8 @@ package id.pasarkita.order;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import id.pasarkita.catalog.Product;
-import id.pasarkita.customer.Customer;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -25,20 +21,15 @@ class AdminOrderControllerTest {
     void kontrakJsonDaftarOrderTetapTerjaga() throws Exception {
         OrderRepository repo = mock(OrderRepository.class);
 
-        Customer customer = mock(Customer.class);
-        when(customer.getId()).thenReturn(10L);
-        when(customer.getName()).thenReturn("Budi Santoso");
-
-        Product product = mock(Product.class);
-        Order order = new Order(customer, new BigDecimal("150000.00"), new BigDecimal("150000.00"));
-        ReflectionTestUtils.setField(order, "id", 99L);
-        ReflectionTestUtils.setField(order, "createdAt", Instant.parse("2026-11-20T10:00:00Z"));
-        order.addLine(new OrderLine(product, 2, new BigDecimal("50000.00")));
-        order.addLine(new OrderLine(product, 1, new BigDecimal("50000.00")));
-
-        PageRequest pageable = PageRequest.of(0, 20);
-        when(repo.findAll(any(PageRequest.class)))
-                .thenReturn(new PageImpl<>(List.of(order), pageable, 1));
+        when(repo.findOrderRows(any(PageRequest.class)))
+                .thenReturn(List.<Object[]>of(new Object[]{
+                        99L, 10L, "Budi Santoso",
+                        new BigDecimal("150000.00"), "PAID",
+                        Instant.parse("2026-11-20T10:00:00Z")
+                }));
+        when(repo.countAllOrders()).thenReturn(1L);
+        when(repo.findLineIdsByOrderIds(List.of(99L)))
+                .thenReturn(List.of(new Object[]{99L, 1L}, new Object[]{99L, 2L}));
 
         AdminOrderController controller = new AdminOrderController(repo);
         ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
