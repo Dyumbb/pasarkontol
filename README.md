@@ -1,7 +1,7 @@
 # PasarKita – base code minggu 1
 
 Aplikasi modulith Spring Boot untuk lab backend. Versi ini disiapkan untuk minggu 1
-(orientasi dan alat ukur). Masalah untuk lab minggu 2–6 ditambahkan bertahap.
+(orientasi dan alat ukur). Masalah untuk lab berikutnya ditambahkan bertahap.
 
 ## Prasyarat
 
@@ -32,8 +32,9 @@ Tidak bisa memakai Docker (misalnya macOS 12)? Lihat [`infra/native/README.md`](
 untuk menjalankan semua komponen pendukung tanpa Docker (`task native:up`).
 
 Baru di proyek ini? Mulai dari [`docs/MATERI-DASAR.md`](docs/MATERI-DASAR.md): daftar isi
-dan jalur belajar untuk tujuh bagian materi (fondasi, lingkungan kerja, memahami sistem,
-mengukur, mutu dan desain, diagnosa dan latihan, menyerahkan hasil) beserta referensi.
+dan jalur belajar untuk sembilan bagian materi (fondasi, lingkungan kerja, memahami sistem,
+mengukur, mutu dan desain, diagnosa dan latihan, menyerahkan hasil, contoh pengerjaan tiket,
+dari diagnosis ke perbaikan) beserta referensi.
 
 | Alamat | Isi |
 | --- | --- |
@@ -45,7 +46,8 @@ mengukur, mutu dan desain, diagnosa dan latihan, menyerahkan hasil) beserta refe
 Akun contoh: `user1@pasarkita.test` sampai `userN@pasarkita.test`, password `rahasia123`.
 Endpoint keranjang dan checkout memakai header `X-Customer-Id`.
 
-Petunjuk lab ada di [`labs/README.md`](labs/README.md).
+Petunjuk lab ada di [`labs/README.md`](labs/README.md). Repo kelompokmu tidak berubah sendiri saat templat ini
+diperbarui; cara mengambil pembaruan ada di [`docs/PANDUAN-PEMBARUAN.md`](docs/PANDUAN-PEMBARUAN.md).
 
 ## Modul
 

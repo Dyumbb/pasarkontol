@@ -143,7 +143,7 @@ dan tabel baseline.
 ## 7.5 Menulis BASELINE.md
 
 `BASELINE.md` di root repo adalah catatan kondisi awal sistem, pembanding semua perbaikan
-di minggu 2–6. Pakai template dari materi minggu 1 jika ada; kerangka di bawah adalah
+di lab berikutnya. Pakai template dari materi minggu 1 jika ada; kerangka di bawah adalah
 panduan isinya.
 
 ```markdown
@@ -296,4 +296,4 @@ Semua perintah ini hanya membaca.
 
 ---
 
-*Sebelumnya: [Bagian 6](06-diagnosa-dan-latihan.md) · [Daftar isi](../MATERI-DASAR.md) · Berikutnya: [Referensi](referensi.md)*
+*Sebelumnya: [Bagian 6](06-diagnosa-dan-latihan.md) · [Daftar isi](../MATERI-DASAR.md) · Berikutnya: [Bagian 8](08-contoh-pengerjaan-tiket.md)*
