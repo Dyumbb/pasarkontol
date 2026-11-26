@@ -49,3 +49,6 @@ Waktu menulis (WIB): `<11.58>`
 ## 5. Dugaan awal vs temuan (isi di akhir)
 
 Dugaan awal terbukti **benar**: kelambatan `GET /api/admin/orders` bukan disebabkan oleh tabel `orders` yang belum dipartisi, melainkan kombinasi `Parallel Seq Scan` pada `SELECT count(id) FROM orders` (rata-rata `41,81 ms`, puncak `138,78 ms`) dan 40 query N+1 berulang ke `customer` serta `order_line` (yang ikut men-join `product` dan `seller`) di setiap permintaan halaman. Dengan proyeksi DTO tanpa N+1 (`JOIN customer` + *batch fetch* `order_line` `WHERE order_id IN (...)`) dan indeks komposit `(status, created_at DESC)`, jumlah query menyusut dari 42 menjadi 3 query per request dan median p95 turun menjadi `58 ms` (`-73,4%` dari baseline Lab 0) tanpa mengubah kontrak JSON maupun paginasi `totalPages`.
+
+## Hasil Foto
+![Trace Grafana Tempo GET /api/admin/orders](hasilGRAFANA_TEMPO.png)
