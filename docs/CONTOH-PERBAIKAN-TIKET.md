@@ -1,4 +1,4 @@
-# Contoh ujung ke ujung: #4821 dan PK-200 di repo PasarKitaGood
+# Contoh ujung ke ujung: #4821, PK-200, dan PK-300 di repo PasarKitaGood
 
 Repo contoh **[PasarKitaGood](https://github.com/joelianmin/PasarKitaGood)** dibuat dari templat ini dan dikerjakan seperti
 repo kelompok: rencana sesi, diagnosis tiket **#4821**, mengambil pembaruan templat, lalu perbaikan tiket contoh **PK-200**
@@ -19,6 +19,7 @@ repo kelompok: rencana sesi, diagnosis tiket **#4821**, mengambil pembaruan temp
 | 2 | Diagnosis #4821 | [Issue #2](https://github.com/joelianmin/PasarKitaGood/issues/2), [PR #3](https://github.com/joelianmin/PasarKitaGood/pull/3), [`LAPORAN-4821.md`](https://github.com/joelianmin/PasarKitaGood/blob/main/labs/latihan/LAPORAN-4821.md) |
 | 3 | Mengambil pembaruan templat | [PR #4](https://github.com/joelianmin/PasarKitaGood/pull/4) |
 | 4 | Perbaikan PK-200 | [Issue #5](https://github.com/joelianmin/PasarKitaGood/issues/5), [PR #6](https://github.com/joelianmin/PasarKitaGood/pull/6), [`JURNAL.md`](https://github.com/joelianmin/PasarKitaGood/blob/main/labs/pk-200/JURNAL.md) |
+| 5 | Perbaikan PK-300 (27 Nov, bug kebenaran data) | [Issue #20](https://github.com/joelianmin/PasarKitaGood/issues/20), [Issue #21](https://github.com/joelianmin/PasarKitaGood/issues/21), [PR #22](https://github.com/joelianmin/PasarKitaGood/pull/22), [`JURNAL.md`](https://github.com/joelianmin/PasarKitaGood/blob/main/labs/pk-300/JURNAL.md) |
 
 Urutan waktu lengkap semua pemangku kepentingan (anggota kelompok, pelapor, Product, CDN, Platform), dari dokumen
 konteks sampai sesudah penutupan: [`KRONOLOGI.md`](https://github.com/joelianmin/PasarKitaGood/blob/main/KRONOLOGI.md).
@@ -122,6 +123,21 @@ Respons sebelum dan sesudah untuk tiga penjual: sama persis (`cmp`). `task evide
 
 Komentar penutupan Issue #5 memakai templat lengkap: akar masalah, sinyal, batasan dengan berkas sumber, alternatif, hasil,
 bukti, dan empat tindak lanjut.
+
+## 5. Perbaikan PK-300 (Issue #20, #21, PR #22)
+
+PK-300 adalah tiket contoh 27 November – 3 Desember. Gejalanya **data yang salah**: pesanan tersimpan dengan pajak Rp0.
+Yang berbeda dari PK-200:
+
+| Kebiasaan | Di PK-300 |
+| --- | --- |
+| Test yang **gagal pada kode lama** lebih dulu | Commit `d930833`: 3 dari 4 test gagal. Commit `3012ece`: test yang sama 4 dari 4 lulus. Kelas exception ditambahkan lebih dulu supaya test gagal karena perilaku, bukan karena tidak bisa dikompilasi |
+| Kebenaran data dihitung di database | Pesanan berpajak Rp0 per jendela jam run: 72, 67, 72 sebelum; 0, 0, 0 sesudah |
+| Prediksi yang salah diuji sebelum menulis kode | "Keranjang hilang bila checkout ditolak" ternyata salah, jadi tidak ada kode tambahan |
+| Data lama diserahkan, tidak diubah | Satu query menemukan 448 pesanan terdampak untuk Tim Keuangan |
+| Kesalahan sendiri dikoreksi terbuka | Komentar tinjauan PR #19 dan label `diagnosis` yang terlalu cepat |
+
+Urutan waktu lengkapnya ada di Bagian E [`KRONOLOGI.md`](https://github.com/joelianmin/PasarKitaGood/blob/main/KRONOLOGI.md).
 
 ---
 
